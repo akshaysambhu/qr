@@ -8,21 +8,23 @@ RUN npm run build
 
 # Step 2: Build Python Backend
 FROM python:3.11-slim
-WORKDIR /app
+WORKDIR /app/backend
 
 # Install backend requirements
-COPY backend/requirements.txt ./backend/
-RUN pip install --no-cache-dir -r backend/requirements.txt
+COPY backend/requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy backend files and static assets
-COPY backend/ ./backend
-RUN mkdir -p assets
+# Copy backend files
+COPY backend/ ./
+
+# Create assets folder relative to backend (so it sits at /app/assets)
+RUN mkdir -p ../assets
 
 # Copy React production build from Step 1
-COPY --from=frontend-builder /app/frontend/dist ./frontend/dist
+COPY --from=frontend-builder /app/frontend/dist ../frontend/dist
 
 # Expose FastAPI port
 EXPOSE 8000
 
-# Start server
-CMD ["python", "-m", "uvicorn", "backend.app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+# Start server from backend directory
+CMD ["python", "-m", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
