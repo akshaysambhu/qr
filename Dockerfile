@@ -16,7 +16,7 @@ RUN pip install --no-cache-dir -r backend/requirements.txt
 
 # Copy backend files and static assets
 COPY backend/ ./backend
-COPY assets/ ./assets
+RUN mkdir -p assets
 
 # Copy React production build from Step 1
 COPY --from=frontend-builder /app/frontend/dist ./frontend/dist
